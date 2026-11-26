@@ -44,12 +44,27 @@ def calculate_volatility(df):
         .std()
     )
 
-    return df
+    # Volatilité actuelle
+    volatility_history = df["volatility_20d"].dropna()
+
+    current_volatility = volatility_history.iloc[-1]
+
+    # Percentile historique
+    past_volatility = volatility_history.iloc[:-1]
+
+    historical_percentile = (
+        (past_volatility <= current_volatility).mean() * 100
+    )
+
+    return df, current_volatility, historical_percentile
 
 
 
 # Exécution
 df = fetch_stock_data(TICKER)
-df = calculate_volatility(df)
+df, current_volatility, historical_percentile = calculate_volatility(df)
 
 print(df[["4. close", "daily_return", "volatility_20d"]].tail())
+
+print("\nVolatilité actuelle :", round(current_volatility, 2), "%")
+print("Percentile historique :", round(historical_percentile, 1), "%")
